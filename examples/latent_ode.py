@@ -207,8 +207,12 @@ if __name__ == '__main__':
     b = .3
     ntotal = 1000
     nsample = 100
-    device = torch.device('cuda:' + str(args.gpu)
-                          if torch.cuda.is_available() else 'cpu')
+    if hasattr(torch, 'musa') and torch.musa.is_available():
+        device = torch.device('musa:' + str(args.gpu))
+    elif torch.cuda.is_available():
+        device = torch.device('cuda:' + str(args.gpu))
+    else:
+        device = torch.device('cpu')
 
     # generate toy spiral data
     orig_trajs, samp_trajs, orig_ts, samp_ts = generate_spiral2d(

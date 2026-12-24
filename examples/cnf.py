@@ -144,8 +144,12 @@ def get_batch(num_samples):
 if __name__ == '__main__':
     t0 = 0
     t1 = 10
-    device = torch.device('cuda:' + str(args.gpu)
-                          if torch.cuda.is_available() else 'cpu')
+    if hasattr(torch, 'musa') and torch.musa.is_available():
+        device = torch.device('musa:' + str(args.gpu))
+    elif torch.cuda.is_available():
+        device = torch.device('cuda:' + str(args.gpu))
+    else:
+        device = torch.device('cpu')
 
     # model
     func = CNF(in_out_dim=2, hidden_dim=args.hidden_dim, width=args.width).to(device)

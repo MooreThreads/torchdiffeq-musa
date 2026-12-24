@@ -3,6 +3,7 @@
 *.egg
 *__pycache__*
 *.pyc
+*.so
 .vscode
 build
 dist

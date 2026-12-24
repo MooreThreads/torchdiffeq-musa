@@ -64,6 +64,12 @@ class ExpODE(torch.nn.Module):
 PROBLEMS = {'constant': ConstantODE, 'linear': LinearODE, 'sine': SineODE, 'exp': ExpODE}
 DTYPES = (torch.float32, torch.float64)
 DEVICES = ['cpu']
+try:
+    import torch_musa  # noqa: F401
+    if hasattr(torch, 'musa') and torch.musa.is_available():
+        DEVICES.append('musa')
+except ImportError:
+    pass
 if torch.cuda.is_available():
     DEVICES.append('cuda')
 FIXED_EXPLICIT_METHODS = ('euler', 'midpoint', 'heun2', 'heun3', 'rk4', 'explicit_adams', 'implicit_adams')

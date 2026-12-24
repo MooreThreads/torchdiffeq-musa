@@ -280,7 +280,12 @@ if __name__ == '__main__':
     logger = get_logger(logpath=os.path.join(args.save, 'logs'), filepath=os.path.abspath(__file__))
     logger.info(args)
 
-    device = torch.device('cuda:' + str(args.gpu) if torch.cuda.is_available() else 'cpu')
+    if hasattr(torch, 'musa') and torch.musa.is_available():
+        device = torch.device('musa:' + str(args.gpu))
+    elif torch.cuda.is_available():
+        device = torch.device('cuda:' + str(args.gpu))
+    else:
+        device = torch.device('cpu')
 
     is_odenet = args.network == 'odenet'
 

@@ -24,7 +24,12 @@ if args.adjoint:
 else:
     from torchdiffeq import odeint
 
-device = torch.device('cuda:' + str(args.gpu) if torch.cuda.is_available() else 'cpu')
+if hasattr(torch, 'musa') and torch.musa.is_available():
+    device = torch.device('musa:' + str(args.gpu))
+elif torch.cuda.is_available():
+    device = torch.device('cuda:' + str(args.gpu))
+else:
+    device = torch.device('cpu')
 
 true_y0 = torch.tensor([[2., 0.]]).to(device)
 t = torch.linspace(0., 25., args.data_size).to(device)
